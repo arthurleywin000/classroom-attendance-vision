@@ -1,0 +1,5 @@
+# Combined CPU-compatible development dependencies (Backend + Base Vision)
+# For backend-only installation, use: pip install -r backend/requirements.txt
+# For optional/PyTorch ML dependencies, see: vision/requirements-optional.txt
+-r backend/requirements.txt
+-r vision/requirements.txt

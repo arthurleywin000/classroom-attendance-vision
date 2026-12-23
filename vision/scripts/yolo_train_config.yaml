@@ -1,0 +1,45 @@
+# Reproducible YOLO11 person-detection dataset and training configuration.
+# Update `data` paths once local datasets or consented classroom footage are prepared.
+
+dataset:
+  name: classroom_person_detection
+  path: vision/datasets/person_detection/processed
+  train: images/train
+  val: images/val
+  test: images/test
+  nc: 1
+  names:
+    0: person
+
+# Baseline CPU-safe profile (for smoke testing only; full training requires a GPU)
+cpu_smoke_profile:
+  model: yolo11n.pt
+  imgsz: 640
+  batch: 4
+  epochs: 5
+  device: cpu
+  workers: 2
+  patience: 10
+  save_period: 1
+  project: vision/runs/detect
+  name: yolo11n_classroom_cpu_smoke
+  seed: 42
+
+# Recommended GPU fine-tuning profile (e.g., Colab T4 / local NVIDIA >= 8 GB VRAM)
+gpu_recommended_profile:
+  model: yolo11s.pt
+  imgsz: 960
+  batch: 16
+  epochs: 50
+  device: 0
+  workers: 4
+  patience: 15
+  save_period: 5
+  project: vision/runs/detect
+  name: yolo11s_classroom_overhead
+  seed: 42
+  metrics:
+    - precision
+    - recall
+    - mAP50
+    - mAP50-95

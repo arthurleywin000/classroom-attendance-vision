@@ -1,0 +1,17 @@
+# Optional / future ML dependencies (NOT auto-installed in the base setup).
+# Review model choices, licenses, and hardware targets before installing.
+#
+# 1. PyTorch (CPU-only build recommended for local laptop prototyping):
+#    pip install torch --index-url https://download.pytorch.org/whl/cpu
+#
+# 2. Person detection (e.g., YOLO / Ultralytics; requires PyTorch):
+#    pip install ultralytics
+#
+# 3. Face image quality assessment (FIQA) & tracking candidates:
+#    - ByteTrack / DeepSORT (evaluate lap / filterpy / scipy compatibility on Python 3.13)
+#    - SER-FIQ / CR-FIQA (requires PyTorch; verify repo dependencies before pinning)
+#    - AdaFace comparison candidate (requires PyTorch)
+#
+# 4. GPU acceleration (only on machines with compatible NVIDIA drivers/CUDA):
+#    - Replace onnxruntime with onnxruntime-gpu
+#    - Install CUDA-enabled PyTorch from https://pytorch.org/get-started/locally/
