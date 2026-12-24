@@ -1,11 +1,38 @@
 # Vision-Based Automated Classroom Attendance System Using an Overhead Camera
 
-Starter repository for a quality-aware, session-based classroom attendance system. This repository currently provides the **base project scaffold** (FastAPI backend, React + Vite dashboard, PostgreSQL + pgvector schema, Docker Compose database configuration, and vision pipeline interfaces) — recognition, person detection, tracking, and attendance decision logic are deliberately stubbed until models, thresholds, and evaluation datasets are validated.
+A prototype for quality-aware, session-based classroom attendance from video. **This is work in progress: it has not yet been evaluated on real classroom data.**
+
+## Current status
+
+| Part | State |
+|---|---|
+| Person detection (YOLO11n) and tracking (ByteTrack) | Implemented |
+| Face detection and embeddings (InsightFace `buffalo_l`) | Implemented |
+| Hybrid pipeline with configurable recognition stride and identity expiry | Implemented (`vision/hybrid_stride_pipeline.py`) |
+| Embedding search (PostgreSQL + pgvector), observation persistence, attendance estimation | Implemented |
+| FastAPI backend: students, classrooms, cameras, sessions, reviews, attendance | Implemented; authentication is not yet added |
+| React dashboard | Starter page showing API status only |
+| Face image quality scoring, AdaFace comparison | Planned |
+| Accuracy, FAR/FRR, ID switches and attendance error on real video | Not yet measured |
+
+## CPU benchmark
+
+No GPU, 18 logical cores, 15.6 GB RAM. Input: 15 frames (1280x720) made from one still image with two faces and a two-frame blank gap. This is a speed smoke test, **not** a measure of recognition accuracy.
+
+| Hybrid configuration | Time per frame | FPS |
+|---|---|---|
+| Earlier run: all five face modules, default threads (shorter sequence) | 10,405 ms | 0.10 |
+| Recognition every frame | 1,442 ms | 0.69 |
+| Every 5th frame | 587 ms | 1.71 |
+| Every 10th frame (default choice) | 391 ms | 2.56 |
+| Every 15th frame | 222 ms | 4.51 |
+
+The gains come from loading only the detection and recognition modules, limiting inference threads and running recognition on a stride. Details: [`docs/final_vision_architecture_evaluation.md`](docs/final_vision_architecture_evaluation.md).
 
 ## 1. Project Introduction
 
 - **Prototype input:** Overhead/smartphone camera streaming to a processing laptop; modular adapters allow scaling to multiple fixed cameras later.
-- **Planned computer vision pipeline:** Person/body detection, face detection (SCRFD/InsightFace), face alignment, FIQA quality scoring, ArcFace baseline (with AdaFace comparison), and temporary within-session tracking (ByteTrack or DeepSORT).
+- **Computer vision pipeline (target design):** Person/body detection, face detection (SCRFD/InsightFace), face alignment, FIQA quality scoring, ArcFace baseline (with AdaFace comparison), and temporary within-session tracking (ByteTrack or DeepSORT).
 - **Decisioning & safety:** Associate face observations with person tracks, fuse quality-weighted facial evidence over time, reject open-set unknowns, estimate session-level presence, and route ambiguous cases to a teacher review queue.
 
 ### Core Implementation Rules
@@ -53,8 +80,8 @@ Capstone/
 │   │   └── routers/
 │   │       ├── health.py        # GET /api/health and GET /api/health/db
 │   │       ├── students.py      # PostgreSQL-backed Student CRUD & soft-delete endpoints
-│   │       ├── sessions.py      # Starter session endpoints (in-memory stub)
-│   │       └── attendance.py    # Starter attendance endpoints (stubbed)
+│   │       ├── sessions.py      # Session endpoints (PostgreSQL-backed)
+│   │       └── attendance.py    # Attendance records endpoint
 │   └── tests/
 │       ├── test_database_schema.py # ORM, DDL, HNSW index, cosine query & settings tests
 │       ├── test_db_integration.py  # Live PostgreSQL + pgvector integration tests
@@ -329,13 +356,10 @@ Key `frontend/.env` variable:
 - **Large ML dependency or build errors on Python 3.13:**
   Stick to `requirements.txt` for CPU-compatible wheels (`numpy`, `opencv-python`, `onnxruntime`, `insightface`). Do not install CUDA PyTorch or source-only trackers until needed and tested on your target Python version.
 
-## Next Implementation Milestones
-1. Verify hardware stream and frame throughput.
-2. Integrate person + face detection and visualize boxes.
-3. Integrate tracker and face-to-person association.
-4. Benchmark ArcFace baseline; add FIQA and AdaFace comparison.
-5. Implement vector enrollment/search and open-set calibration.
-6. Implement track-level fusion, review queue, and session presence model.
-7. Complete dashboard, audit trail, evaluation, and deployment hardening.
+## Next steps
+1. Enrol a few consenting volunteers and calibrate the similarity threshold and recognition stride.
+2. Test on a pilot overhead classroom clip and measure recognition, tracking and attendance errors.
+3. Add face quality scoring and compare ArcFace with AdaFace.
+4. Complete the dashboard and add authentication and an audit trail.
 
 See [`docs/`](docs/) for architecture, decision records, and evaluation plans.
